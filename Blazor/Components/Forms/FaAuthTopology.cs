@@ -51,6 +51,19 @@ public enum FaAuthAudience
 }
 
 /// <summary>
+/// Controls whether <see cref="FaLoginCard"/> presents the Sign-in (<c>/login</c>)
+/// or self-service Sign-up (<c>/signup</c>) experience for consumer apps.
+/// </summary>
+public enum FaAuthMode
+{
+    /// <summary>Standard sign-in view (<c>/login</c>).</summary>
+    SignIn,
+
+    /// <summary>Dedicated self-service account creation view (<c>/signup</c>) for public consumer apps.</summary>
+    SignUp
+}
+
+/// <summary>
 /// Lifecycle status rendered by <see cref="FaAuthStatusCard"/> inside Blazor's
 /// <c>RemoteAuthenticatorView</c> (<c>/authentication/{action}</c>).
 /// </summary>

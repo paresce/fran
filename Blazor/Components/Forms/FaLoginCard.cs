@@ -31,6 +31,29 @@ public sealed class FaLoginCard : ComponentBase
     [Parameter] public FaAuthAudience Audience { get; set; } = FaAuthAudience.Consumer;
 
     /// <summary>
+    /// Controls whether the card renders the standard Sign-in experience (<see cref="FaAuthMode.SignIn"/>)
+    /// or the dedicated self-service Sign-up experience (<see cref="FaAuthMode.SignUp"/>) for consumer apps.
+    /// </summary>
+    [Parameter] public FaAuthMode Mode { get; set; } = FaAuthMode.SignIn;
+
+    /// <summary>
+    /// Optional explicit override for rendering the self-service "Create account" sign-up action
+    /// on unauthenticated <see cref="FaAuthAudience.Consumer"/> sign-in cards.
+    /// When null, renders automatically for <see cref="FaAuthAudience.Consumer"/> in <see cref="FaAuthMode.SignIn"/>
+    /// whenever <see cref="OnSignUp"/> or <see cref="SignUpHref"/> is provided.
+    /// </summary>
+    [Parameter] public bool? ShowSignUp { get; set; }
+    [Parameter] public string? SignUpHref { get; set; }
+    [Parameter] public string SignUpButtonText { get; set; } = "Create account";
+    [Parameter] public EventCallback OnSignUp { get; set; }
+
+    /// <summary>
+    /// Link target used in <see cref="FaAuthMode.SignUp"/> for returning users ("Already have an account? Sign in").
+    /// </summary>
+    [Parameter] public string SignInHref { get; set; } = "login";
+    [Parameter] public string SwitchToSignInText { get; set; } = "Already have an account? Sign in";
+
+    /// <summary>
     /// Optional explicit override for rendering the subtle Paresce staff sign-in link
     /// on unauthenticated <see cref="FaAuthAudience.Consumer"/> or <see cref="FaAuthAudience.Client"/> cards.
     /// When null, renders automatically whenever <see cref="OnStaffSignIn"/> or <see cref="StaffSignInHref"/> is provided.
@@ -87,25 +110,35 @@ public sealed class FaLoginCard : ComponentBase
     private bool EffectiveAllowGuestBrowsing =>
         AllowGuestBrowsing ?? (Audience != FaAuthAudience.Employee && Topology != FaAuthTopology.GatedSite);
 
+    private bool EffectiveShowSignUp =>
+        ShowSignUp ?? (Audience == FaAuthAudience.Consumer && Mode == FaAuthMode.SignIn && (OnSignUp.HasDelegate || !string.IsNullOrWhiteSpace(SignUpHref)));
+
     private bool EffectiveShowStaffSignIn =>
         ShowStaffSignIn ?? (Audience != FaAuthAudience.Employee && (OnStaffSignIn.HasDelegate || !string.IsNullOrWhiteSpace(StaffSignInHref)));
 
-    private string ResolvedUnauthenticatedTitle => Title ?? Topology switch
-    {
-        FaAuthTopology.PageGated => "Sign in to continue",
-        _ => $"Sign in to {AppName}"
-    };
+    private string ResolvedUnauthenticatedTitle => Title ?? (Mode == FaAuthMode.SignUp
+        ? $"Create your {AppName} account"
+        : Topology switch
+        {
+            FaAuthTopology.PageGated => "Sign in to continue",
+            _ => $"Sign in to {AppName}"
+        });
 
-    private string ResolvedUnauthenticatedSubtitle => Subtitle ?? (Audience, Topology) switch
-    {
-        (FaAuthAudience.Employee, _) => "Sign in with your Paresce employee account to continue.",
-        (FaAuthAudience.Client, FaAuthTopology.OpenSite) => $"Sign in with your client account to access {AppName}, or continue browsing public pages.",
-        (FaAuthAudience.Client, FaAuthTopology.PageGated) => $"Sign in with your client account to access this page in {AppName}.",
-        (FaAuthAudience.Client, _) => $"Sign in with your client account to access {AppName}.",
-        (FaAuthAudience.Consumer, FaAuthTopology.OpenSite) => "Sign in to sync your personal data and preferences, or continue browsing without an account.",
-        (FaAuthAudience.Consumer, FaAuthTopology.PageGated) => $"Sign in to access this page in {AppName}.",
-        _ => "Sign in to access your account and personal information."
-    };
+    private string ResolvedUnauthenticatedSubtitle => Subtitle ?? (Mode == FaAuthMode.SignUp
+        ? "Use any email address to create your own secure account."
+        : (Audience, Topology, EffectiveShowSignUp) switch
+        {
+            (FaAuthAudience.Employee, _, _) => "Sign in with your Paresce employee account to continue.",
+            (FaAuthAudience.Client, FaAuthTopology.OpenSite, _) => $"Sign in with your client account to access {AppName}, or continue browsing public pages.",
+            (FaAuthAudience.Client, FaAuthTopology.PageGated, _) => $"Sign in with your client account to access this page in {AppName}.",
+            (FaAuthAudience.Client, _, _) => $"Sign in with your client account to access {AppName}.",
+            (FaAuthAudience.Consumer, FaAuthTopology.OpenSite, true) => "Sign in or create an account to sync your personal data and preferences, or continue browsing without an account.",
+            (FaAuthAudience.Consumer, FaAuthTopology.PageGated, true) => $"Sign in or create an account to access this page in {AppName}.",
+            (FaAuthAudience.Consumer, _, true) => "Sign in or create an account to access your personal information.",
+            (FaAuthAudience.Consumer, FaAuthTopology.OpenSite, false) => "Sign in to sync your personal data and preferences, or continue browsing without an account.",
+            (FaAuthAudience.Consumer, FaAuthTopology.PageGated, false) => $"Sign in to access this page in {AppName}.",
+            _ => "Sign in to access your account and personal information."
+        });
 
     private string ResolvedGuestButtonText => GuestButtonText ?? Topology switch
     {
@@ -228,22 +261,104 @@ public sealed class FaLoginCard : ComponentBase
         builder.OpenElement(seq++, "div");
         builder.AddAttribute(seq++, "class", "fa-login-actions");
 
-        // Primary Sign in button (WCAG AAA/AA primary surface + text-on-primary)
-        builder.OpenElement(seq++, "button");
-        builder.AddAttribute(seq++, "type", "button");
-        builder.AddAttribute(seq++, "class", "fa-btn fa-btn-primary fa-login-btn-entra");
-        builder.AddAttribute(seq++, "onclick", EventCallback.Factory.Create<MouseEventArgs>(this, () => OnSignIn.InvokeAsync()));
+        if (Mode == FaAuthMode.SignUp)
+        {
+            // Primary Create account button (WCAG AAA/AA primary surface + text-on-primary)
+            builder.OpenElement(seq++, "button");
+            builder.AddAttribute(seq++, "type", "button");
+            builder.AddAttribute(seq++, "class", "fa-btn fa-btn-primary fa-login-btn-entra fa-login-btn-signup");
+            builder.AddAttribute(seq++, "onclick", EventCallback.Factory.Create<MouseEventArgs>(this, () =>
+                OnSignUp.HasDelegate ? OnSignUp.InvokeAsync() : OnSignIn.InvokeAsync()));
 
-        builder.OpenElement(seq++, "span");
-        builder.AddAttribute(seq++, "class", "fa-login-ms-icon");
-        builder.AddMarkupContent(seq++, "<svg viewBox=\"0 0 21 21\" width=\"17\" height=\"17\" aria-hidden=\"true\" fill=\"currentColor\"><rect x=\"1\" y=\"1\" width=\"9\" height=\"9\" fill=\"currentColor\"/><rect x=\"11\" y=\"1\" width=\"9\" height=\"9\" fill=\"currentColor\"/><rect x=\"1\" y=\"11\" width=\"9\" height=\"9\" fill=\"currentColor\"/><rect x=\"11\" y=\"11\" width=\"9\" height=\"9\" fill=\"currentColor\"/></svg>");
-        builder.CloseElement();
+            builder.OpenElement(seq++, "span");
+            builder.AddAttribute(seq++, "class", "fa-login-ms-icon");
+            builder.AddMarkupContent(seq++, "<svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2\"/><circle cx=\"8.5\" cy=\"7\" r=\"4\"/><line x1=\"20\" y1=\"8\" x2=\"20\" y2=\"14\"/><line x1=\"23\" y1=\"11\" x2=\"17\" y2=\"11\"/></svg>");
+            builder.CloseElement();
 
-        builder.OpenElement(seq++, "span");
-        builder.AddContent(seq++, SignInButtonText);
-        builder.CloseElement();
+            builder.OpenElement(seq++, "span");
+            builder.AddContent(seq++, SignUpButtonText);
+            builder.CloseElement();
 
-        builder.CloseElement(); // button
+            builder.CloseElement(); // button
+
+            // Returning user switch back to Sign in
+            if (OnSignIn.HasDelegate)
+            {
+                builder.OpenElement(seq++, "button");
+                builder.AddAttribute(seq++, "type", "button");
+                builder.AddAttribute(seq++, "class", "fa-btn fa-btn-outline fa-login-switch-btn");
+                builder.AddAttribute(seq++, "onclick", EventCallback.Factory.Create<MouseEventArgs>(this, () => OnSignIn.InvokeAsync()));
+                builder.AddContent(seq++, SwitchToSignInText);
+                builder.CloseElement();
+            }
+            else if (!string.IsNullOrWhiteSpace(SignInHref))
+            {
+                builder.OpenElement(seq++, "a");
+                builder.AddAttribute(seq++, "href", SignInHref);
+                builder.AddAttribute(seq++, "class", "fa-btn fa-btn-outline fa-login-switch-btn");
+                builder.AddContent(seq++, SwitchToSignInText);
+                builder.CloseElement();
+            }
+        }
+        else
+        {
+            // Primary Sign in button (WCAG AAA/AA primary surface + text-on-primary)
+            builder.OpenElement(seq++, "button");
+            builder.AddAttribute(seq++, "type", "button");
+            builder.AddAttribute(seq++, "class", "fa-btn fa-btn-primary fa-login-btn-entra");
+            builder.AddAttribute(seq++, "onclick", EventCallback.Factory.Create<MouseEventArgs>(this, () => OnSignIn.InvokeAsync()));
+
+            builder.OpenElement(seq++, "span");
+            builder.AddAttribute(seq++, "class", "fa-login-ms-icon");
+            builder.AddMarkupContent(seq++, "<svg viewBox=\"0 0 21 21\" width=\"17\" height=\"17\" aria-hidden=\"true\" fill=\"currentColor\"><rect x=\"1\" y=\"1\" width=\"9\" height=\"9\" fill=\"currentColor\"/><rect x=\"11\" y=\"1\" width=\"9\" height=\"9\" fill=\"currentColor\"/><rect x=\"1\" y=\"11\" width=\"9\" height=\"9\" fill=\"currentColor\"/><rect x=\"11\" y=\"11\" width=\"9\" height=\"9\" fill=\"currentColor\"/></svg>");
+            builder.CloseElement();
+
+            builder.OpenElement(seq++, "span");
+            builder.AddContent(seq++, SignInButtonText);
+            builder.CloseElement();
+
+            builder.CloseElement(); // button
+
+            // Secondary Create account button/link for Consumer self-service sign-up
+            if (EffectiveShowSignUp)
+            {
+                if (OnSignUp.HasDelegate)
+                {
+                    builder.OpenElement(seq++, "button");
+                    builder.AddAttribute(seq++, "type", "button");
+                    builder.AddAttribute(seq++, "class", "fa-btn fa-btn-outline fa-login-signup-btn");
+                    builder.AddAttribute(seq++, "onclick", EventCallback.Factory.Create<MouseEventArgs>(this, () => OnSignUp.InvokeAsync()));
+
+                    builder.OpenElement(seq++, "span");
+                    builder.AddAttribute(seq++, "class", "fa-login-ms-icon");
+                    builder.AddMarkupContent(seq++, "<svg viewBox=\"0 0 24 24\" width=\"17\" height=\"17\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2\"/><circle cx=\"8.5\" cy=\"7\" r=\"4\"/><line x1=\"20\" y1=\"8\" x2=\"20\" y2=\"14\"/><line x1=\"23\" y1=\"11\" x2=\"17\" y2=\"11\"/></svg>");
+                    builder.CloseElement();
+
+                    builder.OpenElement(seq++, "span");
+                    builder.AddContent(seq++, SignUpButtonText);
+                    builder.CloseElement();
+
+                    builder.CloseElement();
+                }
+                else if (!string.IsNullOrWhiteSpace(SignUpHref))
+                {
+                    builder.OpenElement(seq++, "a");
+                    builder.AddAttribute(seq++, "href", SignUpHref);
+                    builder.AddAttribute(seq++, "class", "fa-btn fa-btn-outline fa-login-signup-btn");
+
+                    builder.OpenElement(seq++, "span");
+                    builder.AddAttribute(seq++, "class", "fa-login-ms-icon");
+                    builder.AddMarkupContent(seq++, "<svg viewBox=\"0 0 24 24\" width=\"17\" height=\"17\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2\"/><circle cx=\"8.5\" cy=\"7\" r=\"4\"/><line x1=\"20\" y1=\"8\" x2=\"20\" y2=\"14\"/><line x1=\"23\" y1=\"11\" x2=\"17\" y2=\"11\"/></svg>");
+                    builder.CloseElement();
+
+                    builder.OpenElement(seq++, "span");
+                    builder.AddContent(seq++, SignUpButtonText);
+                    builder.CloseElement();
+
+                    builder.CloseElement();
+                }
+            }
+        }
 
         // Secondary guest/back link for OpenSite & PageGated topologies
         if (EffectiveAllowGuestBrowsing)
