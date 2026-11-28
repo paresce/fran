@@ -7,47 +7,93 @@ namespace Fran.Components;
 
 /// <summary>
 /// The standard Paresce ecosystem login card component.
-/// Supports both Logged-Out and Logged-In states across all three universal access topologies
-/// (GatedSite, OpenSite/HybridSite, and PageGated).
-/// Handles Entra ID sign-in, optional guest exploration, user initials avatar, role badges,
-/// quick navigation actions, and sign-out.
+/// Supports Logged-Out, Logged-In, and Access-Restricted states across all three universal
+/// access topologies (<see cref="FaAuthTopology.GatedSite"/>, <see cref="FaAuthTopology.OpenSite"/>,
+/// and <see cref="FaAuthTopology.PageGated"/>) with canonical Paresce copy and visual tokens.
 /// </summary>
 public sealed class FaLoginCard : ComponentBase
 {
     [Parameter, EditorRequired] public string AppName { get; set; } = "";
     [Parameter] public string? AppSubtitle { get; set; }
     [Parameter] public string? LogoUri { get; set; }
+
+    /// <summary>
+    /// Controls canonical default wording and guest browsing visibility.
+    /// Defaults to <see cref="FaAuthTopology.GatedSite"/>.
+    /// </summary>
+    [Parameter] public FaAuthTopology Topology { get; set; } = FaAuthTopology.GatedSite;
+
+    [Parameter] public string? StatusBadge { get; set; }
     [Parameter] public string? Title { get; set; }
     [Parameter] public string? Subtitle { get; set; }
     [Parameter] public string? ReturnUrl { get; set; }
 
     /// <summary>
-    /// When true, displays the guest exploration button for Open / Hybrid sites (e.g. Eamon).
-    /// Defaults to false (GatedSite).
+    /// Optional explicit override for guest browsing visibility.
+    /// When null, defaults to true for <see cref="FaAuthTopology.OpenSite"/> and <see cref="FaAuthTopology.PageGated"/>,
+    /// and false for <see cref="FaAuthTopology.GatedSite"/>.
     /// </summary>
-    [Parameter] public bool AllowGuestBrowsing { get; set; }
+    [Parameter] public bool? AllowGuestBrowsing { get; set; }
     [Parameter] public string GuestHref { get; set; } = "/";
-    [Parameter] public string GuestButtonText { get; set; } = "Continue as Guest / Explore Public Data";
+    [Parameter] public string? GuestButtonText { get; set; }
     [Parameter] public EventCallback OnGuestClick { get; set; }
 
     /// <summary>
     /// Whether the current session context is authenticated.
-    /// Controls whether the card displays the Entra ID sign-in form or the Welcome/Profile card.
     /// </summary>
     [Parameter] public bool IsAuthenticated { get; set; }
+
+    /// <summary>
+    /// When true alongside <see cref="IsAuthenticated"/>, renders the canonical Access Restricted view
+    /// informing the signed-in user their account does not yet have permission and offering "Sign out and switch account".
+    /// </summary>
+    [Parameter] public bool IsAccessDenied { get; set; }
+    [Parameter] public string? AccessDeniedMessage { get; set; }
+
     [Parameter] public string? UserName { get; set; }
     [Parameter] public string? UserEmail { get; set; }
     [Parameter] public IEnumerable<string>? UserRoles { get; set; }
 
+    [Parameter] public string HomeHref { get; set; } = "/";
+    [Parameter] public string? ContinueButtonText { get; set; }
+
     [Parameter] public EventCallback OnSignIn { get; set; }
-    [Parameter] public string SignInButtonText { get; set; } = "Sign In with Microsoft Entra ID";
+    [Parameter] public string SignInButtonText { get; set; } = "Sign in";
     [Parameter] public EventCallback OnSignOut { get; set; }
-    [Parameter] public string SignOutButtonText { get; set; } = "Sign Out";
+    [Parameter] public string? SignOutButtonText { get; set; }
 
     [Parameter] public RenderFragment? CustomActions { get; set; }
     [Parameter] public RenderFragment? FooterContent { get; set; }
     [Parameter] public bool WrapInContainer { get; set; } = true;
     [Parameter] public string? CssClass { get; set; }
+
+    private bool EffectiveAllowGuestBrowsing =>
+        AllowGuestBrowsing ?? (Topology != FaAuthTopology.GatedSite);
+
+    private string ResolvedUnauthenticatedTitle => Title ?? Topology switch
+    {
+        FaAuthTopology.PageGated => "Sign in to continue",
+        _ => $"Sign in to {AppName}"
+    };
+
+    private string ResolvedUnauthenticatedSubtitle => Subtitle ?? Topology switch
+    {
+        FaAuthTopology.OpenSite => "Sign in with your Paresce account to sync your personal data and preferences, or continue browsing without an account.",
+        FaAuthTopology.PageGated => $"Sign in with your Paresce account to access this page in {AppName}.",
+        _ => "This site requires a Paresce account. Sign in to continue."
+    };
+
+    private string ResolvedGuestButtonText => GuestButtonText ?? Topology switch
+    {
+        FaAuthTopology.PageGated => $"Back to {AppName}",
+        _ => "Continue without an account"
+    };
+
+    private string? ResolvedUnauthenticatedBadge => StatusBadge ?? Topology switch
+    {
+        FaAuthTopology.PageGated => "Sign-in required",
+        _ => null
+    };
 
     protected override void BuildRenderTree(RenderTreeBuilder builder)
     {
@@ -60,9 +106,51 @@ public sealed class FaLoginCard : ComponentBase
         }
 
         builder.OpenElement(seq++, "div");
-        builder.AddAttribute(seq++, "class", CssClassNames.Combine("fa-login-card", IsAuthenticated ? "fa-login-card-authenticated" : null, CssClass));
+        builder.AddAttribute(seq++, "class", CssClassNames.Combine(
+            "fa-login-card",
+            IsAuthenticated ? "fa-login-card-authenticated" : null,
+            IsAuthenticated && IsAccessDenied ? "fa-login-card-restricted" : null,
+            CssClass));
 
         // Brand section
+        RenderBrand(builder, ref seq);
+
+        if (IsAuthenticated && IsAccessDenied)
+        {
+            RenderAccessDeniedView(builder, ref seq);
+        }
+        else if (IsAuthenticated)
+        {
+            RenderAuthenticatedView(builder, ref seq);
+        }
+        else
+        {
+            RenderUnauthenticatedView(builder, ref seq);
+        }
+
+        // Footer
+        builder.OpenElement(seq++, "div");
+        builder.AddAttribute(seq++, "class", "fa-login-footer");
+        if (FooterContent is not null)
+        {
+            builder.AddContent(seq++, FooterContent);
+        }
+        else
+        {
+            builder.AddContent(seq++, $"© {DateTime.UtcNow.Year} Paresce. All rights reserved.");
+        }
+        builder.CloseElement();
+
+        builder.CloseElement(); // fa-login-card
+
+        if (WrapInContainer)
+        {
+            builder.CloseElement(); // fa-login-wrapper
+        }
+    }
+
+    private void RenderBrand(RenderTreeBuilder builder, ref int seq)
+    {
         builder.OpenElement(seq++, "div");
         builder.AddAttribute(seq++, "class", "fa-login-brand");
 
@@ -88,65 +176,42 @@ public sealed class FaLoginCard : ComponentBase
             builder.CloseElement();
         }
 
-        builder.CloseElement(); // fa-login-brand
-
-        if (IsAuthenticated)
-        {
-            RenderAuthenticatedView(builder, ref seq);
-        }
-        else
-        {
-            RenderUnauthenticatedView(builder, ref seq);
-        }
-
-        // Footer
-        if (FooterContent is not null)
-        {
-            builder.OpenElement(seq++, "div");
-            builder.AddAttribute(seq++, "class", "fa-login-footer");
-            builder.AddContent(seq++, FooterContent);
-            builder.CloseElement();
-        }
-        else
-        {
-            builder.OpenElement(seq++, "div");
-            builder.AddAttribute(seq++, "class", "fa-login-footer");
-            builder.AddContent(seq++, $"© {DateTime.UtcNow.Year} Parrescence. All rights reserved.");
-            builder.CloseElement();
-        }
-
-        builder.CloseElement(); // fa-login-card
-
-        if (WrapInContainer)
-        {
-            builder.CloseElement(); // fa-login-wrapper
-        }
+        builder.CloseElement();
     }
 
     private void RenderUnauthenticatedView(RenderTreeBuilder builder, ref int seq)
     {
+        var badge = ResolvedUnauthenticatedBadge;
+        if (!string.IsNullOrWhiteSpace(badge))
+        {
+            builder.OpenElement(seq++, "span");
+            builder.AddAttribute(seq++, "class", "fa-login-status-pill");
+            builder.AddContent(seq++, badge);
+            builder.CloseElement();
+        }
+
         builder.OpenElement(seq++, "h1");
         builder.AddAttribute(seq++, "class", "fa-login-title");
-        builder.AddContent(seq++, Title ?? "Sign In");
+        builder.AddContent(seq++, ResolvedUnauthenticatedTitle);
         builder.CloseElement();
 
         builder.OpenElement(seq++, "p");
         builder.AddAttribute(seq++, "class", "fa-login-subtitle");
-        builder.AddContent(seq++, Subtitle ?? $"Sign in with your Paresce account to access {AppName}.");
+        builder.AddContent(seq++, ResolvedUnauthenticatedSubtitle);
         builder.CloseElement();
 
         builder.OpenElement(seq++, "div");
         builder.AddAttribute(seq++, "class", "fa-login-actions");
 
-        // Primary Sign In with Microsoft Entra ID button
+        // Primary Sign in button (WCAG AAA/AA primary surface + text-on-primary)
         builder.OpenElement(seq++, "button");
         builder.AddAttribute(seq++, "type", "button");
-        builder.AddAttribute(seq++, "class", "fa-login-btn-entra");
+        builder.AddAttribute(seq++, "class", "fa-btn fa-btn-primary fa-login-btn-entra");
         builder.AddAttribute(seq++, "onclick", EventCallback.Factory.Create<MouseEventArgs>(this, () => OnSignIn.InvokeAsync()));
 
         builder.OpenElement(seq++, "span");
         builder.AddAttribute(seq++, "class", "fa-login-ms-icon");
-        builder.AddMarkupContent(seq++, "<svg viewBox=\"0 0 21 21\" width=\"18\" height=\"18\" aria-hidden=\"true\" fill=\"currentColor\"><rect x=\"1\" y=\"1\" width=\"9\" height=\"9\" fill=\"currentColor\"/><rect x=\"11\" y=\"1\" width=\"9\" height=\"9\" fill=\"currentColor\"/><rect x=\"1\" y=\"11\" width=\"9\" height=\"9\" fill=\"currentColor\"/><rect x=\"11\" y=\"11\" width=\"9\" height=\"9\" fill=\"currentColor\"/></svg>");
+        builder.AddMarkupContent(seq++, "<svg viewBox=\"0 0 21 21\" width=\"17\" height=\"17\" aria-hidden=\"true\" fill=\"currentColor\"><rect x=\"1\" y=\"1\" width=\"9\" height=\"9\" fill=\"currentColor\"/><rect x=\"11\" y=\"1\" width=\"9\" height=\"9\" fill=\"currentColor\"/><rect x=\"1\" y=\"11\" width=\"9\" height=\"9\" fill=\"currentColor\"/><rect x=\"11\" y=\"11\" width=\"9\" height=\"9\" fill=\"currentColor\"/></svg>");
         builder.CloseElement();
 
         builder.OpenElement(seq++, "span");
@@ -155,8 +220,8 @@ public sealed class FaLoginCard : ComponentBase
 
         builder.CloseElement(); // button
 
-        // Optional guest browsing button (Topology B: OpenSite / HybridSite)
-        if (AllowGuestBrowsing)
+        // Secondary guest/back link for OpenSite & PageGated topologies
+        if (EffectiveAllowGuestBrowsing)
         {
             if (OnGuestClick.HasDelegate)
             {
@@ -164,7 +229,7 @@ public sealed class FaLoginCard : ComponentBase
                 builder.AddAttribute(seq++, "type", "button");
                 builder.AddAttribute(seq++, "class", "fa-btn fa-btn-outline fa-login-guest-btn");
                 builder.AddAttribute(seq++, "onclick", EventCallback.Factory.Create<MouseEventArgs>(this, () => OnGuestClick.InvokeAsync()));
-                builder.AddContent(seq++, GuestButtonText);
+                builder.AddContent(seq++, ResolvedGuestButtonText);
                 builder.CloseElement();
             }
             else
@@ -172,7 +237,7 @@ public sealed class FaLoginCard : ComponentBase
                 builder.OpenElement(seq++, "a");
                 builder.AddAttribute(seq++, "href", GuestHref);
                 builder.AddAttribute(seq++, "class", "fa-btn fa-btn-outline fa-login-guest-btn");
-                builder.AddContent(seq++, GuestButtonText);
+                builder.AddContent(seq++, ResolvedGuestButtonText);
                 builder.CloseElement();
             }
         }
@@ -187,16 +252,21 @@ public sealed class FaLoginCard : ComponentBase
 
     private void RenderAuthenticatedView(RenderTreeBuilder builder, ref int seq)
     {
-        // Avatar circle with initials
+        var badge = StatusBadge ?? "Signed in";
+        builder.OpenElement(seq++, "span");
+        builder.AddAttribute(seq++, "class", "fa-login-status-pill");
+        builder.AddContent(seq++, badge);
+        builder.CloseElement();
+
         builder.OpenElement(seq++, "div");
         builder.AddAttribute(seq++, "class", "fa-login-avatar");
         builder.AddAttribute(seq++, "aria-hidden", "true");
         builder.AddContent(seq++, GetInitials(UserName, UserEmail));
         builder.CloseElement();
 
-        builder.OpenElement(seq++, "h2");
+        builder.OpenElement(seq++, "h1");
         builder.AddAttribute(seq++, "class", "fa-login-title");
-        builder.AddContent(seq++, Title ?? $"Welcome, {(string.IsNullOrWhiteSpace(UserName) ? "User" : UserName)}!");
+        builder.AddContent(seq++, Title ?? $"Welcome back, {(string.IsNullOrWhiteSpace(UserName) ? "there" : UserName)}");
         builder.CloseElement();
 
         if (!string.IsNullOrWhiteSpace(UserEmail))
@@ -207,10 +277,9 @@ public sealed class FaLoginCard : ComponentBase
             builder.CloseElement();
         }
 
-        // Role badges
         if (UserRoles is not null)
         {
-            var rolesList = UserRoles.Where(r => !string.IsNullOrWhiteSpace(r)).ToList();
+            var rolesList = UserRoles.Where(r => !string.IsNullOrWhiteSpace(r)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
             if (rolesList.Count > 0)
             {
                 builder.OpenElement(seq++, "div");
@@ -226,7 +295,6 @@ public sealed class FaLoginCard : ComponentBase
             }
         }
 
-        // Actions
         builder.OpenElement(seq++, "div");
         builder.AddAttribute(seq++, "class", "fa-login-actions");
 
@@ -234,14 +302,82 @@ public sealed class FaLoginCard : ComponentBase
         {
             builder.AddContent(seq++, CustomActions);
         }
+        else
+        {
+            builder.OpenElement(seq++, "a");
+            builder.AddAttribute(seq++, "href", HomeHref);
+            builder.AddAttribute(seq++, "class", "fa-btn fa-btn-primary fa-login-guest-btn");
+            builder.AddContent(seq++, ContinueButtonText ?? $"Continue to {AppName}");
+            builder.CloseElement();
+        }
 
-        // Sign out button
         builder.OpenElement(seq++, "button");
         builder.AddAttribute(seq++, "type", "button");
         builder.AddAttribute(seq++, "class", "fa-btn fa-btn-outline fa-btn-danger");
         builder.AddAttribute(seq++, "onclick", EventCallback.Factory.Create<MouseEventArgs>(this, () => OnSignOut.InvokeAsync()));
-        builder.AddContent(seq++, SignOutButtonText);
+        builder.AddContent(seq++, SignOutButtonText ?? "Sign out");
         builder.CloseElement();
+
+        builder.CloseElement(); // fa-login-actions
+    }
+
+    private void RenderAccessDeniedView(RenderTreeBuilder builder, ref int seq)
+    {
+        builder.OpenElement(seq++, "span");
+        builder.AddAttribute(seq++, "class", "fa-login-status-pill fa-login-status-pill-danger");
+        builder.AddContent(seq++, StatusBadge ?? "Access restricted");
+        builder.CloseElement();
+
+        builder.OpenElement(seq++, "h1");
+        builder.AddAttribute(seq++, "class", "fa-login-title");
+        builder.AddContent(seq++, Title ?? "You don't have access yet");
+        builder.CloseElement();
+
+        builder.OpenElement(seq++, "div");
+        builder.AddAttribute(seq++, "class", "fa-login-callout fa-login-callout-danger");
+
+        if (!string.IsNullOrWhiteSpace(UserEmail))
+        {
+            builder.OpenElement(seq++, "div");
+            builder.AddAttribute(seq++, "class", "fa-login-callout-label");
+            builder.AddContent(seq++, "Signed in as");
+            builder.CloseElement();
+
+            builder.OpenElement(seq++, "div");
+            builder.AddAttribute(seq++, "class", "fa-login-callout-value");
+            builder.AddContent(seq++, UserEmail);
+            builder.CloseElement();
+        }
+
+        builder.OpenElement(seq++, "div");
+        builder.AddContent(seq++, AccessDeniedMessage ?? $"This account isn't authorized for {AppName} yet. Contact an administrator if you need access.");
+        builder.CloseElement();
+
+        builder.CloseElement(); // fa-login-callout
+
+        builder.OpenElement(seq++, "div");
+        builder.AddAttribute(seq++, "class", "fa-login-actions");
+
+        builder.OpenElement(seq++, "button");
+        builder.AddAttribute(seq++, "type", "button");
+        builder.AddAttribute(seq++, "class", "fa-btn fa-btn-primary");
+        builder.AddAttribute(seq++, "onclick", EventCallback.Factory.Create<MouseEventArgs>(this, () => OnSignOut.InvokeAsync()));
+        builder.AddContent(seq++, SignOutButtonText ?? "Sign out and switch account");
+        builder.CloseElement();
+
+        if (Topology == FaAuthTopology.PageGated)
+        {
+            builder.OpenElement(seq++, "a");
+            builder.AddAttribute(seq++, "href", HomeHref);
+            builder.AddAttribute(seq++, "class", "fa-btn fa-btn-outline fa-login-guest-btn");
+            builder.AddContent(seq++, $"Back to {AppName}");
+            builder.CloseElement();
+        }
+
+        if (CustomActions is not null)
+        {
+            builder.AddContent(seq++, CustomActions);
+        }
 
         builder.CloseElement(); // fa-login-actions
     }

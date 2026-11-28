@@ -1,0 +1,45 @@
+namespace Fran.Components;
+
+/// <summary>
+/// The three universal Paresce ecosystem authentication access topologies.
+/// Controls canonical default wording, guest browsing actions, and post-logout navigation.
+/// </summary>
+public enum FaAuthTopology
+{
+    /// <summary>
+    /// Entire site requires authentication. No guest browsing link is shown on login,
+    /// and no return-home button is shown on post-logout or failure screens (preventing bounce loops).
+    /// </summary>
+    GatedSite,
+
+    /// <summary>
+    /// Public-facing site open to everyone with or without an account (e.g. Eamon).
+    /// Offers "Continue without an account" on login and "Return to {AppName}" on post-logout and error screens.
+    /// </summary>
+    OpenSite,
+
+    /// <summary>
+    /// Open site where a specific page or action requires authentication.
+    /// Offers "Back to {AppName}" on login and "Return to {AppName}" on post-logout and error screens.
+    /// </summary>
+    PageGated
+}
+
+/// <summary>
+/// Lifecycle status rendered by <see cref="FaAuthStatusCard"/> inside Blazor's
+/// <c>RemoteAuthenticatorView</c> (<c>/authentication/{action}</c>).
+/// </summary>
+public enum FaAuthStatusKind
+{
+    /// <summary>Redirecting to or completing sign-in (<c>authentication/login</c>, <c>login-callback</c>).</summary>
+    SigningIn,
+
+    /// <summary>Signing out or completing sign-out (<c>authentication/logout</c>, <c>logout-callback</c>).</summary>
+    SigningOut,
+
+    /// <summary>Sign-in failed or was cancelled (<c>authentication/login-failed</c>).</summary>
+    LoginFailed,
+
+    /// <summary>Sign-out encountered an error (<c>authentication/logout-failed</c>).</summary>
+    LogoutFailed
+}

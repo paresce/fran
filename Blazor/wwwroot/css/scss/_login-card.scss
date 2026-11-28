@@ -1,28 +1,30 @@
-/* ============================= Login & Logout Cards ============================= */
+/* ============================= Login, Logout & Auth Status Cards ============================= */
 
 .fa-login-wrapper {
     display: flex;
     justify-content: center;
     align-items: center;
     min-height: calc(100vh - 180px);
-    padding: 2.5rem 1rem;
+    padding: 2rem 1rem;
     width: 100%;
     box-sizing: border-box;
 }
 
-.fa-login-card {
+.fa-login-card,
+.fa-logout-card,
+.fa-auth-status-card {
     background: var(--fa-surface);
     border: var(--fa-border-width, 1px) solid var(--fa-border);
     border-radius: var(--fa-radius-lg, 20px);
     box-shadow: var(--fa-border-glow);
-    max-width: 480px;
+    max-width: 460px;
     width: 100%;
-    padding: 2.25rem 2rem;
+    padding: 2.25rem 1.75rem;
     text-align: center;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 1.25rem;
+    gap: 1.15rem;
     box-sizing: border-box;
     transition: border-color var(--fa-transition-fast, 0.2s), box-shadow var(--fa-transition-fast, 0.2s);
 }
@@ -31,8 +33,8 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 0.25rem;
-    margin-bottom: 0.5rem;
+    gap: 0.2rem;
+    margin-bottom: 0.25rem;
 }
 
 .fa-login-brand-logo {
@@ -44,22 +46,45 @@
 
 .fa-login-brand-name {
     font-family: var(--fa-font);
-    font-size: 1.65rem;
+    font-size: 1.6rem;
     font-weight: 800;
     letter-spacing: 0.08em;
     color: var(--fa-primary);
     text-transform: uppercase;
+    line-height: 1.15;
     margin: 0;
 }
 
 .fa-login-brand-subtitle {
     font-family: var(--fa-font);
-    font-size: 0.75rem;
+    font-size: 0.72rem;
     font-weight: 700;
     letter-spacing: 0.12em;
-    color: var(--fa-gold, #d9a441);
+    color: var(--fa-text-muted);
     text-transform: uppercase;
     margin: 0;
+}
+
+.fa-login-status-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.25rem 0.85rem;
+    border-radius: var(--fa-radius-pill, 999px);
+    font-family: var(--fa-font);
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    background: color-mix(in srgb, var(--fa-primary) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--fa-primary) 45%, transparent);
+    color: var(--fa-primary);
+}
+
+.fa-login-status-pill-danger {
+    background: color-mix(in srgb, var(--fa-ember, #a63a2c) 14%, transparent);
+    border-color: color-mix(in srgb, var(--fa-ember, #a63a2c) 45%, transparent);
+    color: var(--fa-ember, #a63a2c);
 }
 
 .fa-login-title {
@@ -67,49 +92,96 @@
     font-size: 1.35rem;
     font-weight: 700;
     color: var(--fa-text);
+    line-height: 1.25;
     margin: 0;
 }
 
 .fa-login-subtitle {
-    font-size: 0.92rem;
+    font-size: 0.94rem;
     color: var(--fa-text-muted);
-    line-height: 1.5;
+    line-height: 1.55;
     margin: 0;
-    max-width: 400px;
+    max-width: 380px;
+}
+
+.fa-login-callout {
+    width: 100%;
+    padding: 0.9rem 1rem;
+    border-radius: var(--fa-radius-md, 14px);
+    background: color-mix(in srgb, var(--fa-primary) 7%, var(--fa-surface));
+    border: 1px solid var(--fa-border);
+    color: var(--fa-text);
+    font-size: 0.88rem;
+    line-height: 1.5;
+    text-align: left;
+    box-sizing: border-box;
+    word-break: break-word;
+}
+
+.fa-login-callout-danger {
+    background: color-mix(in srgb, var(--fa-ember, #a63a2c) 8%, var(--fa-surface));
+    border-color: color-mix(in srgb, var(--fa-ember, #a63a2c) 40%, transparent);
+}
+
+.fa-login-callout-label {
+    font-family: var(--fa-font);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--fa-text-muted);
+    margin-bottom: 0.2rem;
+}
+
+.fa-login-callout-value {
+    font-weight: 700;
+    color: var(--fa-text);
+    margin-bottom: 0.4rem;
 }
 
 .fa-login-actions {
     display: flex;
     flex-direction: column;
-    gap: 0.85rem;
+    gap: 0.75rem;
     width: 100%;
     align-items: stretch;
-    margin-top: 0.5rem;
+    margin-top: 0.35rem;
+}
+
+.fa-login-actions .fa-btn,
+.fa-login-btn-entra {
+    min-height: 44px;
+    justify-content: center;
+    text-align: center;
+    text-decoration: none;
+    box-sizing: border-box;
 }
 
 .fa-login-btn-entra {
-    background: var(--fa-surface);
-    color: var(--fa-text);
-    border: var(--fa-border-width, 1.5px) solid var(--fa-border);
+    background: var(--fa-primary);
+    color: var(--fa-text-on-primary);
+    border: var(--fa-border-width, 1.5px) solid var(--fa-primary);
     border-radius: var(--fa-radius-pill, 999px);
-    padding: 0.75rem 1.4rem;
+    padding: 0.65rem 1.4rem;
     font-family: var(--fa-font);
-    font-size: 0.95rem;
+    font-size: 0.96rem;
     font-weight: 700;
     cursor: pointer;
-    display: flex;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.75rem;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-    transition: all var(--fa-transition-fast, 0.2s);
-    text-decoration: none;
+    gap: 0.65rem;
+    transition: background-color var(--fa-transition-fast, 0.2s), border-color var(--fa-transition-fast, 0.2s), transform 0.05s ease;
 }
 
-.fa-login-btn-entra:hover {
-    border-color: var(--fa-primary);
-    color: var(--fa-primary);
-    box-shadow: var(--fa-border-glow);
+.fa-login-btn-entra:hover:not(:disabled) {
+    background: var(--fa-primary-dark);
+    border-color: var(--fa-primary-dark);
+    color: var(--fa-text-on-primary);
+}
+
+.fa-login-btn-entra:active {
+    transform: translateY(1px);
 }
 
 .fa-login-ms-icon {
@@ -119,35 +191,37 @@
     width: 1.1rem;
     height: 1.1rem;
     flex-shrink: 0;
+    color: inherit;
 }
 
 .fa-login-guest-btn {
     text-align: center;
     justify-content: center;
+    text-decoration: none;
 }
 
 .fa-login-avatar {
-    width: 4.5rem;
-    height: 4.5rem;
+    width: 4.25rem;
+    height: 4.25rem;
     border-radius: 50%;
     background: var(--fa-primary);
     color: var(--fa-text-on-primary);
     font-family: var(--fa-font);
-    font-size: 1.6rem;
+    font-size: 1.5rem;
     font-weight: 800;
     display: flex;
     align-items: center;
     justify-content: center;
     box-shadow: var(--fa-border-glow);
-    margin-bottom: 0.25rem;
     text-transform: uppercase;
     user-select: none;
 }
 
 .fa-login-user-email {
-    font-size: 0.88rem;
+    font-size: 0.9rem;
     color: var(--fa-text-muted);
-    margin: -0.5rem 0 0.25rem 0;
+    margin: -0.5rem 0 0 0;
+    word-break: break-word;
 }
 
 .fa-login-roles {
@@ -161,51 +235,51 @@
 .fa-login-role-badge {
     display: inline-flex;
     align-items: center;
-    padding: 0.2rem 0.65rem;
+    padding: 0.2rem 0.7rem;
     border-radius: var(--fa-radius-pill, 999px);
     font-family: var(--fa-font);
-    font-size: 0.72rem;
+    font-size: 0.74rem;
     font-weight: 700;
     letter-spacing: 0.04em;
     text-transform: uppercase;
-    background: rgba(191, 91, 38, 0.12);
-    border: 1px solid var(--fa-primary);
+    background: color-mix(in srgb, var(--fa-primary) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--fa-primary) 45%, transparent);
     color: var(--fa-primary);
 }
 
 .fa-login-footer {
     font-size: 0.78rem;
     color: var(--fa-text-muted);
-    margin-top: 0.75rem;
+    margin-top: 0.5rem;
     text-align: center;
-}
-
-/* Post-Logout Card */
-.fa-logout-card {
-    background: var(--fa-surface);
-    border: var(--fa-border-width, 1px) solid var(--fa-border);
-    border-radius: var(--fa-radius-lg, 20px);
-    box-shadow: var(--fa-border-glow);
-    max-width: 480px;
-    width: 100%;
-    padding: 2.25rem 2rem;
-    text-align: center;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 1.25rem;
-    box-sizing: border-box;
 }
 
 .fa-logout-icon-circle {
-    width: 4rem;
-    height: 4rem;
+    width: 3.75rem;
+    height: 3.75rem;
     border-radius: 50%;
-    background: rgba(191, 91, 38, 0.12);
+    background: color-mix(in srgb, var(--fa-primary) 14%, transparent);
     color: var(--fa-primary);
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: var(--fa-border-glow);
-    font-size: 1.5rem;
+    border: 1px solid color-mix(in srgb, var(--fa-primary) 35%, transparent);
+}
+
+.fa-logout-icon-circle-danger {
+    background: color-mix(in srgb, var(--fa-ember, #a63a2c) 14%, transparent);
+    color: var(--fa-ember, #a63a2c);
+    border-color: color-mix(in srgb, var(--fa-ember, #a63a2c) 35%, transparent);
+}
+
+@media (max-width: 480px) {
+    .fa-login-wrapper {
+        padding: 1.25rem 0.85rem;
+    }
+
+    .fa-login-card,
+    .fa-logout-card,
+    .fa-auth-status-card {
+        padding: 1.75rem 1.25rem;
+    }
 }
