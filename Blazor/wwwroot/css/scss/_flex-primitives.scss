@@ -1,0 +1,160 @@
+/* ============================= Mobile-First Flex Primitives ============================= */
+/* Shared by FaScrollableTabBar, FaFlexRow, and FaFlexField. Zero CSS Grid, 100% Flexbox. */
+
+.fa-flex-row-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    width: 100%;
+    max-inline-size: 100%;
+    min-inline-size: 0;
+    box-sizing: border-box;
+}
+
+.fa-flex-row-wrap > * {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+}
+
+.fa-flex-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    flex: 1 1 13.75rem;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    box-sizing: border-box;
+}
+
+.fa-flex-field-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--fa-text-muted);
+}
+
+.fa-flex-field-required {
+    color: var(--fa-danger, #dc2626);
+}
+
+.fa-flex-field-hint {
+    font-size: 0.75rem;
+    color: var(--fa-text-muted);
+    line-height: 1.4;
+}
+
+.fa-flex-card-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    width: 100%;
+    max-inline-size: 100%;
+    min-inline-size: 0;
+}
+
+.fa-flex-card-list > * {
+    flex: 1 1 16rem;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+}
+
+/* --- FaScrollableTabBar (Floating Left/Right Arrows + Single-Row Scroll) --- */
+
+.fa-scroll-tabs-shell {
+    position: relative;
+    display: block;
+    width: 100%;
+    max-inline-size: 100%;
+    min-inline-size: 0;
+}
+
+.fa-scroll-tabs-track {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0.375rem;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: inline proximity;
+    scroll-padding-inline: 2.25rem;
+    scrollbar-width: none;
+    touch-action: manipulation;
+    max-inline-size: 100%;
+    min-inline-size: 0;
+}
+
+.fa-scroll-tabs-track::-webkit-scrollbar {
+    display: none;
+}
+
+.fa-scroll-tabs-track > * {
+    flex: none;
+    white-space: nowrap;
+    scroll-snap-align: start;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .fa-scroll-tabs-track {
+        scroll-behavior: smooth;
+    }
+}
+
+.fa-scroll-arrows {
+    position: absolute;
+    inset-block: 0;
+    inset-inline: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    pointer-events: none;
+    z-index: 6;
+}
+
+.fa-scroll-arrow {
+    pointer-events: auto;
+    width: 2rem;
+    height: 2rem;
+    min-width: 2rem;
+    min-height: 2rem;
+    border-radius: 50%;
+    border: var(--fa-border-width, 1px) solid var(--fa-border);
+    background: var(--fa-surface);
+    color: var(--fa-text);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    line-height: 1;
+    padding: 0;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: opacity 0.16s ease, transform 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.fa-scroll-arrow:hover:not(:disabled) {
+    border-color: var(--fa-primary);
+    background: var(--fa-primary);
+    color: var(--fa-text-on-primary, #ffffff);
+}
+
+.fa-scroll-arrow:focus-visible {
+    outline: 2px solid var(--fa-primary);
+    outline-offset: 2px;
+}
+
+.fa-scroll-arrow:disabled {
+    opacity: 0;
+    pointer-events: none;
+    transform: scale(0.88);
+}
+
+.fa-scroll-arrow-prev {
+    margin-inline-start: 0.125rem;
+}
+
+.fa-scroll-arrow-next {
+    margin-inline-end: 0.125rem;
+}

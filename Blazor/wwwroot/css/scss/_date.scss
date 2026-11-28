@@ -237,9 +237,14 @@
     }
 
 .fa-date-calendar-weekdays, .fa-date-calendar-days {
-    display: grid;
-    grid-template-columns: repeat(7, 1fr);
+    display: flex;
+    flex-wrap: wrap;
     gap: 0.2rem;
+}
+
+.fa-date-calendar-weekdays > *, .fa-date-calendar-days > * {
+    flex: 0 0 calc((100% - 1.2rem) / 7);
+    min-inline-size: 0;
 }
 
 .fa-date-calendar-weekdays span {

@@ -6,11 +6,23 @@
     box-sizing: border-box;
 }
 
+html, body {
+    max-inline-size: 100%;
+    overflow-x: clip;
+}
+
 body {
     margin: 0;
     font-family: var(--fa-font);
     background: var(--fa-cream);
     color: var(--fa-text);
+    line-height: 1.5;
+}
+
+input, select, textarea {
+    max-inline-size: 100%;
+    min-inline-size: 0;
+    box-sizing: border-box;
 }
 
 h1, h2, h3, h4, h5, h6 {

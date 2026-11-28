@@ -145,17 +145,24 @@
     gap: 0.4rem;
 }
 
-/* Touch-friendly swipeable KPI strip on mobile; auto-fit grid on desktop */
+/* Touch-friendly swipeable KPI strip on mobile; auto-wrap flexbox on desktop */
 .fa-kpi-swipe-strip {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    display: flex;
+    flex-wrap: wrap;
     gap: 1rem;
     width: 100%;
+    max-inline-size: 100%;
+}
+
+.fa-kpi-swipe-strip > * {
+    flex: 1 1 13.75rem;
+    min-inline-size: 0;
+    max-inline-size: 100%;
 }
 
 @media (max-width: 720px) {
     .fa-kpi-swipe-strip {
-        display: flex;
+        flex-wrap: nowrap;
         overflow-x: auto;
         scroll-snap-type: x mandatory;
         gap: 0.75rem;
@@ -182,15 +189,23 @@
 }
 
 .fa-overview-columns {
-    display: grid;
-    grid-template-columns: 3fr 2fr;
+    display: flex;
+    flex-wrap: wrap;
     gap: 1.5rem;
     width: 100%;
+    max-inline-size: 100%;
+}
+
+.fa-overview-column-primary {
+    flex: 3 1 22rem;
+}
+
+.fa-overview-column-secondary {
+    flex: 2 1 16rem;
 }
 
 @media (max-width: 960px) {
     .fa-overview-columns {
-        display: flex;
         flex-direction: column;
         gap: 1.5rem;
     }
@@ -257,9 +272,16 @@
 }
 
 .fa-portfolio-accounts-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    display: flex;
+    flex-wrap: wrap;
     gap: 1.25rem;
+    max-inline-size: 100%;
+}
+
+.fa-portfolio-accounts-grid > * {
+    flex: 1 1 18rem;
+    min-inline-size: 0;
+    max-inline-size: 100%;
 }
 
 /* --- 4. Mobile Ergonomic Primitives (FAB & Bottom Nav) --- */
