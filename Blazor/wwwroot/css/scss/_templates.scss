@@ -157,10 +157,16 @@
 }
 
 .fa-template-pricing-plans {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    display: flex;
+    flex-wrap: wrap;
     gap: 1.75rem;
     align-items: stretch;
+
+    > * {
+        flex: 1 1 17.5rem;
+        min-inline-size: 0;
+        max-inline-size: 100%;
+    }
 }
 
 .fa-template-pricing-comparison {
@@ -213,15 +219,21 @@
 }
 
 .fa-template-contact-body {
-    display: grid;
-    grid-template-columns: 1fr 1.5fr;
+    display: flex;
+    flex-wrap: wrap;
     gap: 2.5rem;
-    align-items: start;
-}
+    align-items: flex-start;
 
-@media (max-width: 768px) {
-    .fa-template-contact-body {
-        grid-template-columns: 1fr;
+    > :first-child {
+        flex: 1 1 16rem;
+        min-inline-size: 0;
+        max-inline-size: 100%;
+    }
+
+    > :last-child {
+        flex: 1.5 1 20rem;
+        min-inline-size: 0;
+        max-inline-size: 100%;
     }
 }
 
@@ -427,27 +439,27 @@
 }
 
 .fa-template-settings-body {
-    display: grid;
-    grid-template-columns: 220px 1fr;
+    display: flex;
+    flex-wrap: wrap;
     gap: 2rem;
-    align-items: start;
-}
-
-@media (max-width: 768px) {
-    .fa-template-settings-body {
-        grid-template-columns: 1fr;
-    }
+    align-items: flex-start;
 }
 
 .fa-template-settings-nav {
     display: flex;
     flex-direction: column;
     gap: 0.3rem;
+    flex: 0 1 13.75rem;
+    min-inline-size: 0;
+    max-inline-size: 100%;
 }
 
 .fa-template-settings-content {
     display: flex;
     flex-direction: column;
+    flex: 1 1 24rem;
+    min-inline-size: 0;
+    max-inline-size: 100%;
 }
 
 .fa-template-settings-section-header {
@@ -602,28 +614,28 @@
 }
 
 .fa-template-detail-grid {
-    display: grid;
-    grid-template-columns: 1fr 300px;
+    display: flex;
+    flex-wrap: wrap;
     gap: 2rem;
-    align-items: start;
-}
-
-@media (max-width: 900px) {
-    .fa-template-detail-grid {
-        grid-template-columns: 1fr;
-    }
+    align-items: flex-start;
 }
 
 .fa-template-detail-main {
     display: flex;
     flex-direction: column;
     gap: 1.5rem;
+    flex: 1 1 24rem;
+    min-inline-size: 0;
+    max-inline-size: 100%;
 }
 
 .fa-template-detail-aside {
     display: flex;
     flex-direction: column;
     gap: 1.25rem;
+    flex: 0 1 18.75rem;
+    min-inline-size: 0;
+    max-inline-size: 100%;
 }
 
 /* ============================= FaAboutTemplate ============================= */
@@ -670,14 +682,20 @@
 }
 
 .fa-about-stats {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    display: flex;
+    flex-wrap: wrap;
     gap: 1.5rem;
     text-align: center;
     padding: 2rem 1.5rem;
     background: var(--fa-bg-subtle, rgba(0, 0, 0, 0.02));
     border-radius: var(--fa-radius-lg);
     border: var(--fa-border-width) solid var(--fa-border);
+
+    > * {
+        flex: 1 1 11.25rem;
+        min-inline-size: 0;
+        max-inline-size: 100%;
+    }
 }
 
 .fa-about-mission {
@@ -712,9 +730,15 @@
 }
 
 .fa-about-team-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    display: flex;
+    flex-wrap: wrap;
     gap: 1.5rem;
+
+    > * {
+        flex: 1 1 15rem;
+        min-inline-size: 0;
+        max-inline-size: 100%;
+    }
 }
 
 .fa-about-cta {
@@ -757,16 +781,13 @@
 }
 
 .fa-docs-layout {
-    display: grid;
-    grid-template-columns: 1fr 240px;
+    display: flex;
+    flex-wrap: wrap;
     gap: 2.5rem;
-    align-items: start;
+    align-items: flex-start;
 }
 
 @media (max-width: 960px) {
-    .fa-docs-layout {
-        grid-template-columns: 1fr;
-    }
     .fa-docs-toc {
         display: none;
     }
@@ -776,7 +797,9 @@
     display: flex;
     flex-direction: column;
     gap: 2rem;
-    min-width: 0;
+    flex: 1 1 28rem;
+    min-inline-size: 0;
+    max-inline-size: 100%;
 }
 
 .fa-docs-header {
@@ -953,16 +976,13 @@
 }
 
 .fa-legal-layout {
-    display: grid;
-    grid-template-columns: 220px 1fr;
+    display: flex;
+    flex-wrap: wrap;
     gap: 3rem;
-    align-items: start;
+    align-items: flex-start;
 }
 
 @media (max-width: 800px) {
-    .fa-legal-layout {
-        grid-template-columns: 1fr;
-    }
     .fa-legal-toc {
         display: none;
     }
@@ -974,6 +994,8 @@
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
+    flex: 0 1 13.75rem;
+    min-inline-size: 0;
 }
 
 .fa-legal-toc-title {
@@ -1228,25 +1250,27 @@
 }
 
 .fa-tutorial-layout {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 280px;
+    display: flex;
+    flex-wrap: wrap;
     gap: 2.5rem;
-    align-items: start;
-
-    @media (max-width: 900px) {
-        grid-template-columns: 1fr;
-    }
+    align-items: flex-start;
 }
 
 .fa-tutorial-main {
     display: flex;
     flex-direction: column;
     gap: 2rem;
+    flex: 1 1 26rem;
+    min-inline-size: 0;
+    max-inline-size: 100%;
 }
 
 .fa-tutorial-aside {
     position: sticky;
     top: 2rem;
+    flex: 0 1 17.5rem;
+    min-inline-size: 0;
+    max-inline-size: 100%;
     background: var(--fa-surface);
     border: var(--fa-border-width) solid var(--fa-border);
     border-radius: var(--fa-radius);
@@ -1317,15 +1341,27 @@
 }
 
 .fa-kb-category-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    display: flex;
+    flex-wrap: wrap;
     gap: 1.25rem;
+
+    > * {
+        flex: 1 1 15rem;
+        min-inline-size: 0;
+        max-inline-size: 100%;
+    }
 }
 
 .fa-kb-popular-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    display: flex;
+    flex-wrap: wrap;
     gap: 1.25rem;
+
+    > * {
+        flex: 1 1 18rem;
+        min-inline-size: 0;
+        max-inline-size: 100%;
+    }
 }
 
 .fa-kb-support {
@@ -1386,13 +1422,15 @@
 }
 
 .fa-roadmap-kanban {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    display: flex;
+    flex-wrap: wrap;
     gap: 1.5rem;
-    align-items: start;
+    align-items: flex-start;
 
-    @media (max-width: 900px) {
-        grid-template-columns: 1fr;
+    > * {
+        flex: 1 1 17rem;
+        min-inline-size: 0;
+        max-inline-size: 100%;
     }
 }
 
@@ -1542,9 +1580,15 @@
 }
 
 .fa-blog-index-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    display: flex;
+    flex-wrap: wrap;
     gap: 2rem;
+
+    > * {
+        flex: 1 1 19rem;
+        min-inline-size: 0;
+        max-inline-size: 100%;
+    }
 }
 
 .fa-blog-index-pagination {
@@ -1663,9 +1707,15 @@
 }
 
 .fa-blog-post-related-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    display: flex;
+    flex-wrap: wrap;
     gap: 1.5rem;
+
+    > * {
+        flex: 1 1 13.75rem;
+        min-inline-size: 0;
+        max-inline-size: 100%;
+    }
 }
 
 /* ============================= FaBillingTemplate ============================= */
@@ -1710,9 +1760,15 @@
 }
 
 .fa-billing-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    display: flex;
+    flex-wrap: wrap;
     gap: 1.5rem;
+
+    > * {
+        flex: 1 1 19rem;
+        min-inline-size: 0;
+        max-inline-size: 100%;
+    }
 }
 
 /* ============================= FaActivityFeedTemplate ============================= */
@@ -2016,20 +2072,19 @@
 }
 
 .fa-calendar-body {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 300px;
+    display: flex;
+    flex-wrap: wrap;
     gap: 1.5rem;
-    align-items: start;
-
-    @media (max-width: 900px) {
-        grid-template-columns: 1fr;
-    }
+    align-items: flex-start;
 }
 
 .fa-calendar-main {
     display: flex;
     flex-direction: column;
     min-height: 500px;
+    flex: 1 1 26rem;
+    min-inline-size: 0;
+    max-inline-size: 100%;
 }
 
 .fa-calendar-aside {
@@ -2040,6 +2095,9 @@
     display: flex;
     flex-direction: column;
     gap: 1rem;
+    flex: 0 1 18.75rem;
+    min-inline-size: 0;
+    max-inline-size: 100%;
 }
 
 /* ============================= FaFileManagerTemplate ============================= */
@@ -2097,20 +2155,19 @@
 }
 
 .fa-file-manager-body {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 300px;
+    display: flex;
+    flex-wrap: wrap;
     gap: 1.5rem;
-    align-items: start;
-
-    @media (max-width: 900px) {
-        grid-template-columns: 1fr;
-    }
+    align-items: flex-start;
 }
 
 .fa-file-manager-main {
     display: flex;
     flex-direction: column;
     gap: 1rem;
+    flex: 1 1 26rem;
+    min-inline-size: 0;
+    max-inline-size: 100%;
 }
 
 .fa-file-manager-inspector {
@@ -2121,6 +2178,9 @@
     display: flex;
     flex-direction: column;
     gap: 1rem;
+    flex: 0 1 18.75rem;
+    min-inline-size: 0;
+    max-inline-size: 100%;
 }
 
 /* ============================= FaCommandCenterTemplate ============================= */
@@ -2226,9 +2286,15 @@
 }
 
 .fa-command-center-kpi-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    display: flex;
+    flex-wrap: wrap;
     gap: 1.25rem;
+
+    > * {
+        flex: 1 1 16.25rem;
+        min-inline-size: 0;
+        max-inline-size: 100%;
+    }
 }
 
 .fa-command-center-kpi-card {

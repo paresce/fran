@@ -19,7 +19,8 @@
 }
 
 .fa-heatmap {
-    display: grid;
+    display: flex;
+    flex-wrap: wrap;
     border-radius: var(--fa-radius-sm, 4px);
     overflow: visible;
 }

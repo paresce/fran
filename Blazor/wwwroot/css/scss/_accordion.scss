@@ -42,17 +42,17 @@
         transform: rotate(180deg);
     }
 
-/* The no-JS smooth-height trick: a grid row that animates from 0fr to 1fr instead
-   of animating max-height (which needs a hardcoded upper bound) or requiring JS to
-   measure the panel's real height. */
+/* Pure Flexbox accordion collapse (zero CSS Grid). */
 .fa-accordion-panel-wrapper {
-    display: grid;
-    grid-template-rows: 0fr;
-    transition: grid-template-rows var(--fa-transition-medium);
+    display: flex;
+    flex-direction: column;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height var(--fa-transition-medium);
 }
 
     .fa-accordion-item-open .fa-accordion-panel-wrapper {
-        grid-template-rows: 1fr;
+        max-height: 200rem;
     }
 
 .fa-accordion-panel {

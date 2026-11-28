@@ -78,12 +78,14 @@ public sealed class FaHeatmap : ComponentBase
             builder.CloseElement();
         }
 
-        // Heatmap Grid
+        // Heatmap Flex Matrix (zero CSS Grid)
+        var cols = Math.Max(1, Columns);
+        var maxWidthPx = (cols * CellSizePx) + (Math.Max(0, cols - 1) * CellGapPx);
         builder.OpenElement(8, "div");
         builder.AddAttribute(9, "class", CssClassNames.Combine("fa-heatmap", scaleClass));
         builder.AddAttribute(10, "role", "grid");
         builder.AddAttribute(11, "aria-label", ariaLabel);
-        builder.AddAttribute(12, "style", $"display:grid; grid-template-columns:repeat({Math.Max(1, Columns)}, {CellSizePx}px); gap:{CellGapPx}px;");
+        builder.AddAttribute(12, "style", $"display:flex; flex-wrap:wrap; width:{maxWidthPx}px; max-inline-size:100%; gap:{CellGapPx}px;");
 
         for (int i = 0; i < cells.Count; i++)
         {

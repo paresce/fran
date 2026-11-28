@@ -104,23 +104,24 @@
 }
 
 .fa-charter-layout {
-    display: grid;
-    grid-template-columns: 260px minmax(0, 1fr);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
     gap: 2rem;
     max-width: 1260px;
     margin: 0 auto;
     padding: 2rem 2vw 4rem;
-
-    @media (max-width: 860px) {
-        grid-template-columns: 1fr;
-    }
 }
 
 .fa-charter-toc {
+    flex: 0 1 16.25rem;
+    min-inline-size: 0;
+    max-inline-size: 100%;
     border-right: 1px solid var(--fa-border);
     padding-right: 1.5rem;
 
     @media (max-width: 860px) {
+        flex: 1 0 100%;
         border-right: none;
         border-bottom: 1px solid var(--fa-border);
         padding-right: 0;
@@ -131,7 +132,9 @@
 }
 
 .fa-charter-main {
-    min-width: 0;
+    flex: 1 1 28rem;
+    min-inline-size: 0;
+    max-inline-size: 100%;
 }
 
 .fa-charter-section {
@@ -206,12 +209,14 @@
 }
 
 .fa-charter-grid-2 {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
+    display: flex;
+    flex-wrap: wrap;
     gap: 1rem;
 
-    @media (max-width: 640px) {
-        grid-template-columns: 1fr;
+    > * {
+        flex: 1 1 17rem;
+        min-inline-size: 0;
+        max-inline-size: 100%;
     }
 }
 
@@ -241,19 +246,24 @@
 }
 
 .fa-charter-phase {
-    display: grid;
-    grid-template-columns: 140px 1fr;
-    gap: 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.25rem;
     padding: 1.2rem 0;
     border-top: 1px solid var(--fa-border);
 
-    &:first-child {
-        border-top: none;
+    > :first-child {
+        flex: 0 1 8.75rem;
+        min-inline-size: 0;
     }
 
-    @media (max-width: 580px) {
-        grid-template-columns: 1fr;
-        gap: 0.35rem;
+    > :last-child {
+        flex: 1 1 16rem;
+        min-inline-size: 0;
+    }
+
+    &:first-child {
+        border-top: none;
     }
 
     h4 {
@@ -355,12 +365,14 @@
 }
 
 .fa-devops-card-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
+    display: flex;
+    flex-wrap: wrap;
     gap: 1.25rem;
 
-    @media (max-width: 700px) {
-        grid-template-columns: 1fr;
+    > * {
+        flex: 1 1 17rem;
+        min-inline-size: 0;
+        max-inline-size: 100%;
     }
 }
 
@@ -476,9 +488,15 @@
 }
 
 .fa-runbook-badges {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    display: flex;
+    flex-wrap: wrap;
     gap: 0.85rem;
+
+    > * {
+        flex: 1 1 12.5rem;
+        min-inline-size: 0;
+        max-inline-size: 100%;
+    }
 }
 
 .fa-runbook-badge-card {
@@ -506,23 +524,24 @@
 }
 
 .fa-runbook-layout {
-    display: grid;
-    grid-template-columns: 260px minmax(0, 1fr);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
     gap: 2rem;
     max-width: 1260px;
     margin: 0 auto;
     padding: 2rem 2vw 4rem;
-
-    @media (max-width: 860px) {
-        grid-template-columns: 1fr;
-    }
 }
 
 .fa-runbook-toc {
+    flex: 0 1 16.25rem;
+    min-inline-size: 0;
+    max-inline-size: 100%;
     border-right: 1px solid var(--fa-border);
     padding-right: 1.5rem;
 
     @media (max-width: 860px) {
+        flex: 1 0 100%;
         border-right: none;
         border-bottom: 1px solid var(--fa-border);
         padding-right: 0;
@@ -533,7 +552,9 @@
 }
 
 .fa-runbook-main {
-    min-width: 0;
+    flex: 1 1 28rem;
+    min-inline-size: 0;
+    max-inline-size: 100%;
 }
 
 .fa-runbook-section {
@@ -621,12 +642,14 @@
 }
 
 .fa-runbook-grid-2 {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
+    display: flex;
+    flex-wrap: wrap;
     gap: 1rem;
 
-    @media (max-width: 640px) {
-        grid-template-columns: 1fr;
+    > * {
+        flex: 1 1 17rem;
+        min-inline-size: 0;
+        max-inline-size: 100%;
     }
 }
 
