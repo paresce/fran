@@ -7,157 +7,228 @@ namespace Fran.Tests;
 public class FaLoginCardTests : BunitContext
 {
     [Fact]
-    public void FaLoginCard_Unauthenticated_ShowsEntraSignInButton()
+    public void FaLoginCard_GatedSite_UsesCanonicalCopyAndHidesGuestButton()
     {
         var cut = Render<FaLoginCard>(p => p
             .Add(x => x.AppName, "Eamon")
             .Add(x => x.AppSubtitle, "Swim Standards")
+            .Add(x => x.Topology, FaAuthTopology.GatedSite)
             .Add(x => x.IsAuthenticated, false));
 
-        var brandName = cut.Find(".fa-login-brand-name");
-        Assert.Equal("Eamon", brandName.TextContent);
+        Assert.Equal("Eamon", cut.Find(".fa-login-brand-name").TextContent);
+        Assert.Equal("Swim Standards", cut.Find(".fa-login-brand-subtitle").TextContent);
+        Assert.Equal("Sign in to Eamon", cut.Find("h1.fa-login-title").TextContent);
+        Assert.Equal("This site requires a Paresce account. Sign in to continue.", cut.Find(".fa-login-subtitle").TextContent);
 
-        var brandSubtitle = cut.Find(".fa-login-brand-subtitle");
-        Assert.Equal("Swim Standards", brandSubtitle.TextContent);
+        var primaryBtn = cut.Find("button.fa-btn-primary.fa-login-btn-entra");
+        Assert.Contains("Sign in", primaryBtn.TextContent);
 
-        var entraBtn = cut.Find(".fa-login-btn-entra");
-        Assert.Contains("Sign In with Microsoft Entra ID", entraBtn.TextContent);
-
-        // Guest button should NOT be rendered by default (GatedSite topology)
         Assert.Empty(cut.FindAll(".fa-login-guest-btn"));
     }
 
     [Fact]
-    public void FaLoginCard_Unauthenticated_OpenSite_RendersGuestButton()
+    public void FaLoginCard_OpenSite_RendersCanonicalCopyAndGuestLink()
     {
         var cut = Render<FaLoginCard>(p => p
             .Add(x => x.AppName, "Eamon")
+            .Add(x => x.Topology, FaAuthTopology.OpenSite)
             .Add(x => x.IsAuthenticated, false)
-            .Add(x => x.AllowGuestBrowsing, true)
-            .Add(x => x.GuestHref, "/ladder")
-            .Add(x => x.GuestButtonText, "Explore Without Account"));
+            .Add(x => x.GuestHref, "/ladder"));
+
+        Assert.Equal("Sign in to Eamon", cut.Find("h1.fa-login-title").TextContent);
+        Assert.Contains("continue browsing without an account", cut.Find(".fa-login-subtitle").TextContent);
 
         var guestLink = cut.Find("a.fa-login-guest-btn");
-        Assert.NotNull(guestLink);
         Assert.Equal("/ladder", guestLink.GetAttribute("href"));
-        Assert.Equal("Explore Without Account", guestLink.TextContent);
+        Assert.Equal("Continue without an account", guestLink.TextContent);
     }
 
     [Fact]
-    public void FaLoginCard_Unauthenticated_ClickingSignIn_TriggersCallback()
+    public void FaLoginCard_PageGated_ShowsSignInRequiredBadgeAndBackLink()
+    {
+        var cut = Render<FaLoginCard>(p => p
+            .Add(x => x.AppName, "Eamon")
+            .Add(x => x.Topology, FaAuthTopology.PageGated)
+            .Add(x => x.IsAuthenticated, false));
+
+        Assert.Equal("Sign-in required", cut.Find(".fa-login-status-pill").TextContent);
+        Assert.Equal("Sign in to continue", cut.Find("h1.fa-login-title").TextContent);
+        Assert.Equal("Back to Eamon", cut.Find("a.fa-login-guest-btn").TextContent);
+    }
+
+    [Fact]
+    public void FaLoginCard_Unauthenticated_ClickingSignInAndGuest_TriggersCallbacks()
     {
         var signedIn = false;
-        var cut = Render<FaLoginCard>(p => p
-            .Add(x => x.AppName, "Eamon")
-            .Add(x => x.IsAuthenticated, false)
-            .Add(x => x.OnSignIn, () => signedIn = true));
-
-        var btn = cut.Find("button.fa-login-btn-entra");
-        btn.Click();
-
-        Assert.True(signedIn);
-    }
-
-    [Fact]
-    public void FaLoginCard_Unauthenticated_ClickingGuest_TriggersCallback()
-    {
         var guestClicked = false;
+
         var cut = Render<FaLoginCard>(p => p
             .Add(x => x.AppName, "Eamon")
+            .Add(x => x.Topology, FaAuthTopology.OpenSite)
             .Add(x => x.IsAuthenticated, false)
-            .Add(x => x.AllowGuestBrowsing, true)
+            .Add(x => x.OnSignIn, () => signedIn = true)
             .Add(x => x.OnGuestClick, () => guestClicked = true));
 
-        var btn = cut.Find("button.fa-login-guest-btn");
-        btn.Click();
+        cut.Find("button.fa-login-btn-entra").Click();
+        cut.Find("button.fa-login-guest-btn").Click();
 
+        Assert.True(signedIn);
         Assert.True(guestClicked);
     }
 
     [Fact]
-    public void FaLoginCard_Authenticated_ShowsWelcomeAndInitialsAvatar()
-    {
-        var cut = Render<FaLoginCard>(p => p
-            .Add(x => x.AppName, "Eamon")
-            .Add(x => x.IsAuthenticated, true)
-            .Add(x => x.UserName, "Ben Calvin")
-            .Add(x => x.UserEmail, "ben.calvin@paresce.com")
-            .Add(x => x.UserRoles, new[] { "Admin", "Tester" }));
-
-        var avatar = cut.Find(".fa-login-avatar");
-        Assert.Equal("BC", avatar.TextContent.Trim());
-
-        var title = cut.Find("h2.fa-login-title");
-        Assert.Equal("Welcome, Ben Calvin!", title.TextContent.Trim());
-
-        var email = cut.Find(".fa-login-user-email");
-        Assert.Equal("ben.calvin@paresce.com", email.TextContent.Trim());
-
-        var roleBadges = cut.FindAll(".fa-login-role-badge");
-        Assert.Equal(2, roleBadges.Count);
-        Assert.Equal("Admin", roleBadges[0].TextContent);
-        Assert.Equal("Tester", roleBadges[1].TextContent);
-    }
-
-    [Fact]
-    public void FaLoginCard_Authenticated_ClickingSignOut_TriggersCallback()
+    public void FaLoginCard_Authenticated_ShowsWelcomeInitialsRolesAndDefaultContinueAction()
     {
         var signedOut = false;
         var cut = Render<FaLoginCard>(p => p
             .Add(x => x.AppName, "Eamon")
             .Add(x => x.IsAuthenticated, true)
-            .Add(x => x.UserName, "Tester")
+            .Add(x => x.UserName, "Ben Calvin")
+            .Add(x => x.UserEmail, "ben.calvin@paresce.com")
+            .Add(x => x.UserRoles, new[] { "Admin", "Tester" })
             .Add(x => x.OnSignOut, () => signedOut = true));
 
-        var signOutBtn = cut.Find("button.fa-btn-danger");
-        signOutBtn.Click();
+        Assert.Equal("Signed in", cut.Find(".fa-login-status-pill").TextContent);
+        Assert.Equal("BC", cut.Find(".fa-login-avatar").TextContent.Trim());
+        Assert.Equal("Welcome back, Ben Calvin", cut.Find("h1.fa-login-title").TextContent.Trim());
+        Assert.Equal("ben.calvin@paresce.com", cut.Find(".fa-login-user-email").TextContent.Trim());
 
+        var roleBadges = cut.FindAll(".fa-login-role-badge");
+        Assert.Equal(2, roleBadges.Count);
+        Assert.Equal("Admin", roleBadges[0].TextContent);
+        Assert.Equal("Tester", roleBadges[1].TextContent);
+
+        Assert.Equal("Continue to Eamon", cut.Find("a.fa-btn-primary").TextContent);
+
+        cut.Find("button.fa-btn-danger").Click();
         Assert.True(signedOut);
     }
 
     [Fact]
-    public void FaLogoutCard_RendersTitleAndMessage()
+    public void FaLoginCard_AccessRestricted_ShowsDangerPillCalloutAndSwitchAccountButton()
     {
-        var cut = Render<FaLogoutCard>(p => p
+        var signedOut = false;
+        var cut = Render<FaLoginCard>(p => p
             .Add(x => x.AppName, "Eamon")
-            .Add(x => x.Title, "Signed Out")
-            .Add(x => x.Message, "You have been logged out of Eamon.")
-            .Add(x => x.LoginHref, "login")
-            .Add(x => x.HomeHref, "/"));
+            .Add(x => x.Topology, FaAuthTopology.GatedSite)
+            .Add(x => x.IsAuthenticated, true)
+            .Add(x => x.IsAccessDenied, true)
+            .Add(x => x.UserEmail, "guest@example.com")
+            .Add(x => x.OnSignOut, () => signedOut = true));
 
-        var brand = cut.Find(".fa-login-brand-name");
-        Assert.Equal("Eamon", brand.TextContent);
+        Assert.Equal("Access restricted", cut.Find(".fa-login-status-pill-danger").TextContent);
+        Assert.Equal("You don't have access yet", cut.Find("h1.fa-login-title").TextContent);
+        Assert.Equal("guest@example.com", cut.Find(".fa-login-callout-value").TextContent);
 
-        var title = cut.Find(".fa-login-title");
-        Assert.Equal("Signed Out", title.TextContent);
-
-        var msg = cut.Find(".fa-login-subtitle");
-        Assert.Equal("You have been logged out of Eamon.", msg.TextContent);
-
-        var links = cut.FindAll("a.fa-login-guest-btn");
-        Assert.Equal(2, links.Count);
-        Assert.Equal("login", links[0].GetAttribute("href"));
-        Assert.Equal("/", links[1].GetAttribute("href"));
+        var switchBtn = cut.Find("button.fa-btn-primary");
+        Assert.Equal("Sign out and switch account", switchBtn.TextContent);
+        switchBtn.Click();
+        Assert.True(signedOut);
     }
 
     [Fact]
-    public void FaLogoutCard_ClickingButtons_TriggersCallbacks()
+    public void FaLogoutCard_OpenSite_ShowsSignedOutCopyAndBothButtons()
     {
-        var loginClicked = false;
-        var homeClicked = false;
-
         var cut = Render<FaLogoutCard>(p => p
             .Add(x => x.AppName, "Eamon")
-            .Add(x => x.OnLoginClick, () => loginClicked = true)
-            .Add(x => x.OnHomeClick, () => homeClicked = true));
+            .Add(x => x.Topology, FaAuthTopology.OpenSite));
 
-        var buttons = cut.FindAll("button.fa-btn");
-        Assert.Equal(2, buttons.Count);
+        Assert.Equal("Signed out", cut.Find(".fa-login-status-pill").TextContent);
+        Assert.Equal("You're signed out", cut.Find("h1.fa-login-title").TextContent);
+        Assert.Contains("continue browsing public pages", cut.Find(".fa-login-subtitle").TextContent);
 
-        buttons[0].Click();
-        Assert.True(loginClicked);
+        var links = cut.FindAll("a.fa-btn");
+        Assert.Equal(2, links.Count);
+        Assert.Equal("Sign in again", links[0].TextContent);
+        Assert.Equal("Return to Eamon", links[1].TextContent);
+    }
 
-        buttons[1].Click();
-        Assert.True(homeClicked);
+    [Fact]
+    public void FaLogoutCard_GatedSite_HidesHomeButtonToPreventBounceLoop()
+    {
+        var cut = Render<FaLogoutCard>(p => p
+            .Add(x => x.AppName, "Eamon")
+            .Add(x => x.Topology, FaAuthTopology.GatedSite));
+
+        Assert.Equal("You have signed out of Eamon. Sign in again to continue.", cut.Find(".fa-login-subtitle").TextContent);
+
+        var links = cut.FindAll("a.fa-btn");
+        Assert.Single(links);
+        Assert.Equal("Sign in again", links[0].TextContent);
+    }
+
+    [Fact]
+    public void FaLogoutCard_IsSigningOut_RendersSpinnerWithoutButtons()
+    {
+        var cut = Render<FaLogoutCard>(p => p
+            .Add(x => x.AppName, "Eamon")
+            .Add(x => x.IsSigningOut, true));
+
+        Assert.NotNull(cut.Find(".fa-spinner"));
+        Assert.Equal("Signing out", cut.Find("h1.fa-login-title").TextContent);
+        Assert.Equal("Signing you out of Eamon…", cut.Find(".fa-login-subtitle").TextContent);
+        Assert.Empty(cut.FindAll(".fa-btn"));
+    }
+
+    [Fact]
+    public void FaAuthStatusCard_LoginFailed_ShowsErrorCalloutAndTopologyButtons()
+    {
+        var cut = Render<FaAuthStatusCard>(p => p
+            .Add(x => x.AppName, "Eamon")
+            .Add(x => x.Kind, FaAuthStatusKind.LoginFailed)
+            .Add(x => x.Topology, FaAuthTopology.OpenSite)
+            .Add(x => x.ErrorMessage, "The user cancelled the sign-in request."));
+
+        Assert.Equal("Sign-in failed", cut.Find(".fa-login-status-pill-danger").TextContent);
+        Assert.Equal("We couldn't sign you in", cut.Find("h1.fa-login-title").TextContent);
+        Assert.Contains("The user cancelled the sign-in request.", cut.Find(".fa-login-callout-danger").TextContent);
+
+        var links = cut.FindAll("a.fa-btn");
+        Assert.Equal(2, links.Count);
+        Assert.Equal("Try signing in again", links[0].TextContent);
+        Assert.Equal("login", links[0].GetAttribute("href"));
+        Assert.Equal("Return to Eamon", links[1].TextContent);
+    }
+
+    [Fact]
+    public void FaAuthStatusCard_LoginFailed_GatedSite_HidesHomeButton()
+    {
+        var cut = Render<FaAuthStatusCard>(p => p
+            .Add(x => x.AppName, "Eamon")
+            .Add(x => x.Kind, FaAuthStatusKind.LoginFailed)
+            .Add(x => x.Topology, FaAuthTopology.GatedSite));
+
+        var links = cut.FindAll("a.fa-btn");
+        Assert.Single(links);
+        Assert.Equal("Try signing in again", links[0].TextContent);
+    }
+
+    [Fact]
+    public void FaAuthStatusCard_LogoutFailed_ShowsRetryLogoutAction()
+    {
+        var retried = false;
+        var cut = Render<FaAuthStatusCard>(p => p
+            .Add(x => x.AppName, "Eamon")
+            .Add(x => x.Kind, FaAuthStatusKind.LogoutFailed)
+            .Add(x => x.OnRetry, () => retried = true));
+
+        Assert.Equal("Sign-out issue", cut.Find(".fa-login-status-pill-danger").TextContent);
+        Assert.Equal("We couldn't complete sign-out", cut.Find("h1.fa-login-title").TextContent);
+
+        var retryBtn = cut.Find("button.fa-btn-primary");
+        Assert.Equal("Try signing out again", retryBtn.TextContent);
+        retryBtn.Click();
+        Assert.True(retried);
+    }
+
+    [Fact]
+    public void FaAuthStatusCard_SigningIn_RendersSpinner()
+    {
+        var cut = Render<FaAuthStatusCard>(p => p
+            .Add(x => x.AppName, "Eamon")
+            .Add(x => x.Kind, FaAuthStatusKind.SigningIn));
+
+        Assert.NotNull(cut.Find(".fa-spinner"));
+        Assert.Equal("Signing you in", cut.Find("h1.fa-login-title").TextContent);
     }
 }
