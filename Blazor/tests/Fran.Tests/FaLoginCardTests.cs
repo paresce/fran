@@ -18,12 +18,55 @@ public class FaLoginCardTests : BunitContext
         Assert.Equal("Eamon", cut.Find(".fa-login-brand-name").TextContent);
         Assert.Equal("Swim Standards", cut.Find(".fa-login-brand-subtitle").TextContent);
         Assert.Equal("Sign in to Eamon", cut.Find("h1.fa-login-title").TextContent);
-        Assert.Equal("This site requires a Paresce account. Sign in to continue.", cut.Find(".fa-login-subtitle").TextContent);
+        Assert.Equal("Sign in to access your account and personal information.", cut.Find(".fa-login-subtitle").TextContent);
+        Assert.DoesNotContain("Paresce account", cut.Markup);
 
         var primaryBtn = cut.Find("button.fa-btn-primary.fa-login-btn-entra");
         Assert.Contains("Sign in", primaryBtn.TextContent);
 
         Assert.Empty(cut.FindAll(".fa-login-guest-btn"));
+    }
+
+    [Fact]
+    public void FaLoginCard_Consumer_WithStaffSignIn_RendersSubtleStaffLink()
+    {
+        var staffClicked = false;
+        var cut = Render<FaLoginCard>(p => p
+            .Add(x => x.AppName, "Eamon")
+            .Add(x => x.Audience, FaAuthAudience.Consumer)
+            .Add(x => x.IsAuthenticated, false)
+            .Add(x => x.OnStaffSignIn, () => staffClicked = true));
+
+        var staffBtn = cut.Find("button.fa-login-staff-link");
+        Assert.Equal("Paresce staff sign in", staffBtn.TextContent);
+        staffBtn.Click();
+        Assert.True(staffClicked);
+    }
+
+    [Fact]
+    public void FaLoginCard_EmployeeAudience_ShowsEmployeeBadgeAndCopy()
+    {
+        var cut = Render<FaLoginCard>(p => p
+            .Add(x => x.AppName, "Paresce")
+            .Add(x => x.Audience, FaAuthAudience.Employee)
+            .Add(x => x.IsAuthenticated, false));
+
+        Assert.Equal("Employee access", cut.Find(".fa-login-status-pill").TextContent);
+        Assert.Equal("Sign in with your Paresce employee account to continue.", cut.Find(".fa-login-subtitle").TextContent);
+        Assert.Empty(cut.FindAll(".fa-login-staff-link"));
+    }
+
+    [Fact]
+    public void FaLoginCard_ClientAudience_ShowsClientCopy()
+    {
+        var cut = Render<FaLoginCard>(p => p
+            .Add(x => x.AppName, "Clarence")
+            .Add(x => x.Audience, FaAuthAudience.Client)
+            .Add(x => x.StaffSignInHref, "login/staff")
+            .Add(x => x.IsAuthenticated, false));
+
+        Assert.Equal("Sign in with your client account to access Clarence.", cut.Find(".fa-login-subtitle").TextContent);
+        Assert.Equal("login/staff", cut.Find("a.fa-login-staff-link").GetAttribute("href"));
     }
 
     [Fact]

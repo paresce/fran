@@ -68,11 +68,11 @@ public sealed class FaAuthStatusCard : ComponentBase
 
     private string ResolvedMessage => Message ?? Kind switch
     {
-        FaAuthStatusKind.SigningIn => "Connecting to your Paresce account…",
+        FaAuthStatusKind.SigningIn => "Connecting to your account…",
         FaAuthStatusKind.SigningOut => $"Signing you out of {AppName}…",
         FaAuthStatusKind.LoginFailed => $"Something went wrong while signing in to {AppName}. Please try again.",
         FaAuthStatusKind.LogoutFailed => $"There was a problem signing out of {AppName}. Try again or close your browser window.",
-        _ => "Connecting to your Paresce account…"
+        _ => "Connecting to your account…"
     };
 
     private string ResolvedRetryHref => RetryHref ?? Kind switch
