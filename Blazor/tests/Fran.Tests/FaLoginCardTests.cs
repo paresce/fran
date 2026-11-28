@@ -67,6 +67,82 @@ public class FaLoginCardTests : BunitContext
 
         Assert.Equal("Sign in with your client account to access Clarence.", cut.Find(".fa-login-subtitle").TextContent);
         Assert.Equal("login/staff", cut.Find("a.fa-login-staff-link").GetAttribute("href"));
+        Assert.Empty(cut.FindAll(".fa-login-signup-btn"));
+    }
+
+    [Fact]
+    public void FaLoginCard_Consumer_WithOnSignUp_RendersCreateAccountButtonAndCopy()
+    {
+        var signedUp = false;
+        var cut = Render<FaLoginCard>(p => p
+            .Add(x => x.AppName, "Eamon")
+            .Add(x => x.Audience, FaAuthAudience.Consumer)
+            .Add(x => x.Topology, FaAuthTopology.GatedSite)
+            .Add(x => x.IsAuthenticated, false)
+            .Add(x => x.OnSignUp, () => signedUp = true));
+
+        Assert.Equal("Sign in or create an account to access your personal information.", cut.Find(".fa-login-subtitle").TextContent);
+        var signUpBtn = cut.Find("button.fa-login-signup-btn");
+        Assert.Contains("Create account", signUpBtn.TextContent);
+        signUpBtn.Click();
+        Assert.True(signedUp);
+    }
+
+    [Fact]
+    public void FaLoginCard_Consumer_WithSignUpHref_RendersCreateAccountLink()
+    {
+        var cut = Render<FaLoginCard>(p => p
+            .Add(x => x.AppName, "Vince")
+            .Add(x => x.Audience, FaAuthAudience.Consumer)
+            .Add(x => x.SignUpHref, "signup")
+            .Add(x => x.IsAuthenticated, false));
+
+        var link = cut.Find("a.fa-login-signup-btn");
+        Assert.Equal("signup", link.GetAttribute("href"));
+        Assert.Contains("Create account", link.TextContent);
+    }
+
+    [Fact]
+    public void FaLoginCard_EmployeeAndClient_DoNotShowSignUpByDefault()
+    {
+        var emp = Render<FaLoginCard>(p => p
+            .Add(x => x.AppName, "Paresce")
+            .Add(x => x.Audience, FaAuthAudience.Employee)
+            .Add(x => x.SignUpHref, "signup")
+            .Add(x => x.IsAuthenticated, false));
+
+        var client = Render<FaLoginCard>(p => p
+            .Add(x => x.AppName, "Clarence")
+            .Add(x => x.Audience, FaAuthAudience.Client)
+            .Add(x => x.SignUpHref, "signup")
+            .Add(x => x.IsAuthenticated, false));
+
+        Assert.Empty(emp.FindAll(".fa-login-signup-btn"));
+        Assert.Empty(client.FindAll(".fa-login-signup-btn"));
+    }
+
+    [Fact]
+    public void FaLoginCard_SignUpMode_ShowsCreateAccountHeadingCtaAndSignInLink()
+    {
+        var created = false;
+        var cut = Render<FaLoginCard>(p => p
+            .Add(x => x.AppName, "Damaged Goods")
+            .Add(x => x.Audience, FaAuthAudience.Consumer)
+            .Add(x => x.Mode, FaAuthMode.SignUp)
+            .Add(x => x.IsAuthenticated, false)
+            .Add(x => x.OnSignUp, () => created = true));
+
+        Assert.Equal("Create your Damaged Goods account", cut.Find("h1.fa-login-title").TextContent);
+        Assert.Equal("Use any email address to create your own secure account.", cut.Find(".fa-login-subtitle").TextContent);
+
+        var primaryBtn = cut.Find("button.fa-btn-primary.fa-login-btn-signup");
+        Assert.Contains("Create account", primaryBtn.TextContent);
+        primaryBtn.Click();
+        Assert.True(created);
+
+        var switchLink = cut.Find("a.fa-login-switch-btn");
+        Assert.Equal("login", switchLink.GetAttribute("href"));
+        Assert.Equal("Already have an account? Sign in", switchLink.TextContent);
     }
 
     [Fact]

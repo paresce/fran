@@ -194,10 +194,15 @@
     color: inherit;
 }
 
-.fa-login-guest-btn {
+.fa-login-guest-btn,
+.fa-login-signup-btn,
+.fa-login-switch-btn {
     text-align: center;
     justify-content: center;
     text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
 }
 
 .fa-login-avatar {
