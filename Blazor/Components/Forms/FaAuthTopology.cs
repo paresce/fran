@@ -26,6 +26,31 @@ public enum FaAuthTopology
 }
 
 /// <summary>
+/// Identifies who is signing in to the application, driving audience-appropriate wording
+/// and optional staff sign-in controls on <see cref="FaLoginCard"/>.
+/// </summary>
+public enum FaAuthAudience
+{
+    /// <summary>
+    /// Public consumer application (e.g. Eamon, Vince, DamagedGoods) where anyone creates
+    /// and uses their own secure email account to protect their personal data.
+    /// Never tells users they need a "Paresce account".
+    /// </summary>
+    Consumer,
+
+    /// <summary>
+    /// Dedicated B2B / client portal location where invited clients sign in with their client account.
+    /// </summary>
+    Client,
+
+    /// <summary>
+    /// Internal Paresce employee application (e.g. Paresce root ops) authenticated directly
+    /// against the Paresce Workforce Entra ID tenant.
+    /// </summary>
+    Employee
+}
+
+/// <summary>
 /// Lifecycle status rendered by <see cref="FaAuthStatusCard"/> inside Blazor's
 /// <c>RemoteAuthenticatorView</c> (<c>/authentication/{action}</c>).
 /// </summary>

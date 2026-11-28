@@ -254,6 +254,33 @@
     text-align: center;
 }
 
+.fa-login-staff-section {
+    width: 100%;
+    padding-top: 0.85rem;
+    margin-top: 0.15rem;
+    border-top: 1px solid color-mix(in srgb, var(--fa-border) 60%, transparent);
+    display: flex;
+    justify-content: center;
+}
+
+.fa-login-staff-link {
+    background: none;
+    border: none;
+    padding: 0.35rem 0.65rem;
+    font-family: var(--fa-font);
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--fa-text-muted);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+    transition: color var(--fa-transition-fast, 0.2s);
+}
+
+.fa-login-staff-link:hover {
+    color: var(--fa-primary);
+}
+
 .fa-logout-icon-circle {
     width: 3.75rem;
     height: 3.75rem;

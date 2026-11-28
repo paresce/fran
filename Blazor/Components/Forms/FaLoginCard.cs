@@ -23,6 +23,23 @@ public sealed class FaLoginCard : ComponentBase
     /// </summary>
     [Parameter] public FaAuthTopology Topology { get; set; } = FaAuthTopology.GatedSite;
 
+    /// <summary>
+    /// Controls who signs in (Consumer, Client, or Employee), ensuring consumer apps
+    /// never tell external users they need a Paresce account.
+    /// Defaults to <see cref="FaAuthAudience.Consumer"/>.
+    /// </summary>
+    [Parameter] public FaAuthAudience Audience { get; set; } = FaAuthAudience.Consumer;
+
+    /// <summary>
+    /// Optional explicit override for rendering the subtle Paresce staff sign-in link
+    /// on unauthenticated <see cref="FaAuthAudience.Consumer"/> or <see cref="FaAuthAudience.Client"/> cards.
+    /// When null, renders automatically whenever <see cref="OnStaffSignIn"/> or <see cref="StaffSignInHref"/> is provided.
+    /// </summary>
+    [Parameter] public bool? ShowStaffSignIn { get; set; }
+    [Parameter] public string? StaffSignInHref { get; set; }
+    [Parameter] public string StaffSignInText { get; set; } = "Paresce staff sign in";
+    [Parameter] public EventCallback OnStaffSignIn { get; set; }
+
     [Parameter] public string? StatusBadge { get; set; }
     [Parameter] public string? Title { get; set; }
     [Parameter] public string? Subtitle { get; set; }
@@ -68,7 +85,10 @@ public sealed class FaLoginCard : ComponentBase
     [Parameter] public string? CssClass { get; set; }
 
     private bool EffectiveAllowGuestBrowsing =>
-        AllowGuestBrowsing ?? (Topology != FaAuthTopology.GatedSite);
+        AllowGuestBrowsing ?? (Audience != FaAuthAudience.Employee && Topology != FaAuthTopology.GatedSite);
+
+    private bool EffectiveShowStaffSignIn =>
+        ShowStaffSignIn ?? (Audience != FaAuthAudience.Employee && (OnStaffSignIn.HasDelegate || !string.IsNullOrWhiteSpace(StaffSignInHref)));
 
     private string ResolvedUnauthenticatedTitle => Title ?? Topology switch
     {
@@ -76,11 +96,15 @@ public sealed class FaLoginCard : ComponentBase
         _ => $"Sign in to {AppName}"
     };
 
-    private string ResolvedUnauthenticatedSubtitle => Subtitle ?? Topology switch
+    private string ResolvedUnauthenticatedSubtitle => Subtitle ?? (Audience, Topology) switch
     {
-        FaAuthTopology.OpenSite => "Sign in with your Paresce account to sync your personal data and preferences, or continue browsing without an account.",
-        FaAuthTopology.PageGated => $"Sign in with your Paresce account to access this page in {AppName}.",
-        _ => "This site requires a Paresce account. Sign in to continue."
+        (FaAuthAudience.Employee, _) => "Sign in with your Paresce employee account to continue.",
+        (FaAuthAudience.Client, FaAuthTopology.OpenSite) => $"Sign in with your client account to access {AppName}, or continue browsing public pages.",
+        (FaAuthAudience.Client, FaAuthTopology.PageGated) => $"Sign in with your client account to access this page in {AppName}.",
+        (FaAuthAudience.Client, _) => $"Sign in with your client account to access {AppName}.",
+        (FaAuthAudience.Consumer, FaAuthTopology.OpenSite) => "Sign in to sync your personal data and preferences, or continue browsing without an account.",
+        (FaAuthAudience.Consumer, FaAuthTopology.PageGated) => $"Sign in to access this page in {AppName}.",
+        _ => "Sign in to access your account and personal information."
     };
 
     private string ResolvedGuestButtonText => GuestButtonText ?? Topology switch
@@ -89,9 +113,10 @@ public sealed class FaLoginCard : ComponentBase
         _ => "Continue without an account"
     };
 
-    private string? ResolvedUnauthenticatedBadge => StatusBadge ?? Topology switch
+    private string? ResolvedUnauthenticatedBadge => StatusBadge ?? (Audience, Topology) switch
     {
-        FaAuthTopology.PageGated => "Sign-in required",
+        (FaAuthAudience.Employee, _) => "Employee access",
+        (_, FaAuthTopology.PageGated) => "Sign-in required",
         _ => null
     };
 
@@ -248,6 +273,32 @@ public sealed class FaLoginCard : ComponentBase
         }
 
         builder.CloseElement(); // fa-login-actions
+
+        if (EffectiveShowStaffSignIn)
+        {
+            builder.OpenElement(seq++, "div");
+            builder.AddAttribute(seq++, "class", "fa-login-staff-section");
+
+            if (OnStaffSignIn.HasDelegate)
+            {
+                builder.OpenElement(seq++, "button");
+                builder.AddAttribute(seq++, "type", "button");
+                builder.AddAttribute(seq++, "class", "fa-login-staff-link");
+                builder.AddAttribute(seq++, "onclick", EventCallback.Factory.Create<MouseEventArgs>(this, () => OnStaffSignIn.InvokeAsync()));
+                builder.AddContent(seq++, StaffSignInText);
+                builder.CloseElement();
+            }
+            else if (!string.IsNullOrWhiteSpace(StaffSignInHref))
+            {
+                builder.OpenElement(seq++, "a");
+                builder.AddAttribute(seq++, "href", StaffSignInHref);
+                builder.AddAttribute(seq++, "class", "fa-login-staff-link");
+                builder.AddContent(seq++, StaffSignInText);
+                builder.CloseElement();
+            }
+
+            builder.CloseElement(); // fa-login-staff-section
+        }
     }
 
     private void RenderAuthenticatedView(RenderTreeBuilder builder, ref int seq)
